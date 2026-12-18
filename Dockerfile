@@ -11,7 +11,9 @@
 FROM node:24-alpine
 
 # dumb-init: handles signals (SIGTERM) correctly for a graceful shutdown.
-RUN apk add --no-cache dumb-init
+# ffmpeg: grabs one frame from the RTSP stream of the Swann cameras (and
+# downsizes the snapshots above the 150 KB Gladys image budget).
+RUN apk add --no-cache dumb-init ffmpeg
 
 WORKDIR /app
 
