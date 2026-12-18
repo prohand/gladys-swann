@@ -26,6 +26,11 @@ once users can update.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+The integration stores the recorder password in the Gladys configuration (a
+`secret` field, never sent back to the browser) and only sends it to the
+recorder you configured, on your local network. It never logs it: RTSP URLs are
+redacted in the logs and error messages.
+
 Out of scope: Gladys Assistant itself (report to
 [GladysAssistant/Gladys](https://github.com/GladysAssistant/Gladys/security)) and
-the third-party services and APIs this integration talks to.
+the firmware of the Swann recorders and cameras this integration talks to.

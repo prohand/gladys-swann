@@ -3,177 +3,503 @@
   "type": "device",
   "name": "Swann",
   "description": {
-    "en": "Caméras Swann",
-    "fr": "Intégration Swann pour Gladys Assistant.",
-    "de": "Swann-Integration für Gladys Assistant.",
-    "es": "Integración de Swann para Gladys Assistant."
+    "en": "Swann recorders and cameras on your local network: images, motion and alerts.",
+    "fr": "Enregistreurs et caméras Swann en local : images, détection de mouvement et alertes.",
+    "de": "Swann-Rekorder und -Kameras im lokalen Netz: Bilder, Bewegungserkennung und Alarme.",
+    "es": "Grabadores y cámaras Swann en la red local: imágenes, detección de movimiento y alertas."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-swann:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-swann/main/cover.png",
   "categories": ["security"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "Your Swann recorder",
+        "fr": "Votre enregistreur Swann",
+        "de": "Ihr Swann-Rekorder",
+        "es": "Su grabador Swann"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "The integration talks to your Swann NVR/DVR (or IP camera) on your home network: images through RTSP, motion events through ONVIF. Use the same username and password as in the Swann app or the recorder menu, and give the recorder a fixed IP address.",
+        "fr": "L'intégration dialogue avec votre enregistreur Swann NVR/DVR (ou caméra IP) sur le réseau de la maison : images par RTSP, mouvements par ONVIF. Utilisez le même identifiant et le même mot de passe que dans l'application Swann ou le menu de l'enregistreur, et donnez-lui une adresse IP fixe.",
+        "de": "Die Integration spricht mit Ihrem Swann-NVR/DVR (oder Ihrer IP-Kamera) im Heimnetz: Bilder über RTSP, Bewegungsereignisse über ONVIF. Verwenden Sie denselben Benutzernamen und dasselbe Passwort wie in der Swann-App oder im Rekordermenü und geben Sie dem Rekorder eine feste IP-Adresse.",
+        "es": "La integración se comunica con su grabador Swann NVR/DVR (o cámara IP) en la red de casa: imágenes por RTSP, movimiento por ONVIF. Use el mismo usuario y contraseña que en la app Swann o en el menú del grabador, y asígnele una dirección IP fija."
+      }
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Recorder address",
+        "fr": "Adresse de l'enregistreur",
+        "de": "Adresse des Rekorders",
+        "es": "Dirección del grabador"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "IP address or host name of the recorder or camera.",
+        "fr": "Adresse IP ou nom d'hôte de l'enregistreur ou de la caméra.",
+        "de": "IP-Adresse oder Hostname des Rekorders oder der Kamera.",
+        "es": "Dirección IP o nombre de host del grabador o de la cámara."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
+    },
+    {
+      "key": "username",
+      "type": "string",
+      "label": {
+        "en": "Username",
+        "fr": "Identifiant",
+        "de": "Benutzername",
+        "es": "Usuario"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": "admin"
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "required": true
     },
     {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "key": "channels",
+      "type": "number",
+      "label": {
+        "en": "Number of cameras",
+        "fr": "Nombre de caméras",
+        "de": "Anzahl der Kameras",
+        "es": "Número de cámaras"
+      },
+      "description": {
+        "en": "Channels of the recorder to add. 0 = detect them through ONVIF (1 when ONVIF does not answer).",
+        "fr": "Canaux de l'enregistreur à ajouter. 0 = les détecter par ONVIF (1 si ONVIF ne répond pas).",
+        "de": "Hinzuzufügende Kanäle des Rekorders. 0 = über ONVIF erkennen (1, wenn ONVIF nicht antwortet).",
+        "es": "Canales del grabador que añadir. 0 = detectarlos por ONVIF (1 si ONVIF no responde)."
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": 0,
+      "min": 0,
+      "max": 32
+    },
+    {
+      "key": "motion_events",
+      "type": "boolean",
+      "label": {
+        "en": "Motion detection (ONVIF)",
+        "fr": "Détection de mouvement (ONVIF)",
+        "de": "Bewegungserkennung (ONVIF)",
+        "es": "Detección de movimiento (ONVIF)"
+      },
+      "description": {
+        "en": "Listen to the motion events of the recorder. Enable ONVIF in the recorder network settings.",
+        "fr": "Écouter les événements de mouvement de l'enregistreur. Activez ONVIF dans ses réglages réseau.",
+        "de": "Bewegungsereignisse des Rekorders empfangen. Aktivieren Sie ONVIF in seinen Netzwerkeinstellungen.",
+        "es": "Escuchar los eventos de movimiento del grabador. Active ONVIF en sus ajustes de red."
+      },
+      "required": false,
+      "default": true
+    },
+    {
+      "key": "advanced",
+      "type": "section",
+      "label": {
+        "en": "Advanced settings",
+        "fr": "Réglages avancés",
+        "de": "Erweiterte Einstellungen",
+        "es": "Ajustes avanzados"
+      },
+      "description": {
+        "en": "The defaults suit most Swann recorders. In the paths, {channel} is the channel number (1, 2...) and {channel2} the same on two digits (01, 02...).",
+        "fr": "Les valeurs par défaut conviennent à la plupart des enregistreurs Swann. Dans les chemins, {channel} est le numéro du canal (1, 2...) et {channel2} le même sur deux chiffres (01, 02...).",
+        "de": "Die Standardwerte passen zu den meisten Swann-Rekordern. In den Pfaden ist {channel} die Kanalnummer (1, 2...) und {channel2} dieselbe zweistellig (01, 02...).",
+        "es": "Los valores por defecto sirven para la mayoría de los grabadores Swann. En las rutas, {channel} es el número de canal (1, 2...) y {channel2} el mismo con dos cifras (01, 02...)."
+      }
+    },
+    {
+      "key": "onvif_port",
+      "type": "number",
+      "label": {
+        "en": "ONVIF port",
+        "fr": "Port ONVIF",
+        "de": "ONVIF-Port",
+        "es": "Puerto ONVIF"
+      },
+      "description": {
+        "en": "Shown in the recorder network settings (often 80 or 8000).",
+        "fr": "Indiqué dans les réglages réseau de l'enregistreur (souvent 80 ou 8000).",
+        "de": "In den Netzwerkeinstellungen des Rekorders angegeben (oft 80 oder 8000).",
+        "es": "Indicado en los ajustes de red del grabador (a menudo 80 u 8000)."
+      },
+      "required": false,
+      "default": 80,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "rtsp_port",
+      "type": "number",
+      "label": {
+        "en": "RTSP port",
+        "fr": "Port RTSP",
+        "de": "RTSP-Port",
+        "es": "Puerto RTSP"
+      },
+      "required": false,
+      "default": 554,
+      "min": 1,
+      "max": 65535
+    },
+    {
+      "key": "rtsp_path",
+      "type": "string",
+      "label": {
+        "en": "RTSP path",
+        "fr": "Chemin RTSP",
+        "de": "RTSP-Pfad",
+        "es": "Ruta RTSP"
+      },
+      "description": {
+        "en": "/ch{channel2}/1 is the sub stream (light images), /ch{channel2}/0 the main stream.",
+        "fr": "/ch{channel2}/1 est le flux secondaire (images légères), /ch{channel2}/0 le flux principal.",
+        "de": "/ch{channel2}/1 ist der Substream (leichte Bilder), /ch{channel2}/0 der Hauptstream.",
+        "es": "/ch{channel2}/1 es el flujo secundario (imágenes ligeras), /ch{channel2}/0 el principal."
+      },
+      "required": false,
+      "default": "/ch{channel2}/1"
+    },
+    {
+      "key": "snapshot_url",
+      "type": "string",
+      "label": {
+        "en": "Snapshot URL (optional)",
+        "fr": "URL d'instantané (facultatif)",
+        "de": "Snapshot-URL (optional)",
+        "es": "URL de captura (opcional)"
+      },
+      "description": {
+        "en": "HTTP address of a JPEG image, used instead of RTSP when filled in. {host} is the recorder address.",
+        "fr": "Adresse HTTP d'une image JPEG, utilisée à la place du RTSP si elle est remplie. {host} est l'adresse de l'enregistreur.",
+        "de": "HTTP-Adresse eines JPEG-Bildes, wird statt RTSP verwendet, wenn ausgefüllt. {host} ist die Adresse des Rekorders.",
+        "es": "Dirección HTTP de una imagen JPEG, usada en lugar de RTSP si se rellena. {host} es la dirección del grabador."
+      },
+      "placeholder": {
+        "en": "e.g. http://{host}/ISAPI/Streaming/channels/{channel}01/picture",
+        "fr": "ex. http://{host}/ISAPI/Streaming/channels/{channel}01/picture",
+        "de": "z. B. http://{host}/ISAPI/Streaming/channels/{channel}01/picture",
+        "es": "p. ej. http://{host}/ISAPI/Streaming/channels/{channel}01/picture"
+      },
+      "required": false,
+      "default": ""
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Image refresh (s)",
+        "fr": "Rafraîchissement des images (s)",
+        "de": "Bildaktualisierung (s)",
+        "es": "Actualización de imágenes (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Seconds between two images of every camera (one minute minimum).",
+        "fr": "Secondes entre deux images de chaque caméra (une minute minimum).",
+        "de": "Sekunden zwischen zwei Bildern jeder Kamera (mindestens eine Minute).",
+        "es": "Segundos entre dos imágenes de cada cámara (un minuto como mínimo)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
       "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "label": {
+        "en": "Motion detected",
+        "fr": "Mouvement détecté",
+        "de": "Bewegung erkannt",
+        "es": "Movimiento detectado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A Swann camera detected motion.",
+        "fr": "Une caméra Swann a détecté un mouvement.",
+        "de": "Eine Swann-Kamera hat eine Bewegung erkannt.",
+        "es": "Una cámara Swann detectó movimiento."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "camera",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "camera_name",
+          "type": "string",
+          "label": {
+            "en": "Camera name",
+            "fr": "Nom de la caméra",
+            "de": "Kameraname",
+            "es": "Nombre de la cámara"
+          }
         },
         {
-          "key": "target",
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel",
+            "fr": "Canal",
+            "de": "Kanal",
+            "es": "Canal"
+          }
+        }
+      ]
+    },
+    {
+      "key": "camera_connection_changed",
+      "label": {
+        "en": "Camera online / offline",
+        "fr": "Caméra en ligne / hors ligne",
+        "de": "Kamera online / offline",
+        "es": "Cámara en línea / sin conexión"
+      },
+      "description": {
+        "en": "A Swann camera stopped or started answering again.",
+        "fr": "Une caméra Swann ne répond plus ou répond de nouveau.",
+        "de": "Eine Swann-Kamera antwortet nicht mehr oder wieder.",
+        "es": "Una cámara Swann dejó de responder o vuelve a responder."
+      },
+      "fields": [
+        {
+          "key": "camera",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          }
+        },
+        {
+          "key": "status",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "offline",
+              "label": {
+                "en": "Offline",
+                "fr": "Hors ligne",
+                "de": "Offline",
+                "es": "Sin conexión"
+              }
+            },
+            {
+              "value": "online",
+              "label": {
+                "en": "Online",
+                "fr": "En ligne",
+                "de": "Online",
+                "es": "En línea"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "status",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New state",
+            "fr": "Nouvel état",
+            "de": "Neuer Zustand",
+            "es": "Nuevo estado"
+          }
+        },
+        {
+          "key": "camera_name",
+          "type": "string",
+          "label": {
+            "en": "Camera name",
+            "fr": "Nom de la caméra",
+            "de": "Kameraname",
+            "es": "Nombre de la cámara"
+          }
+        },
+        {
+          "key": "channel",
+          "type": "number",
+          "label": {
+            "en": "Channel",
+            "fr": "Canal",
+            "de": "Kanal",
+            "es": "Canal"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "take_snapshot",
+      "label": {
+        "en": "Take a snapshot",
+        "fr": "Prendre un instantané",
+        "de": "Schnappschuss aufnehmen",
+        "es": "Tomar una captura"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Capture a fresh image of a Swann camera, for the dashboard and the camera image action.",
+        "fr": "Capture une image récente d'une caméra Swann, pour le tableau de bord et l'envoi d'image.",
+        "de": "Nimmt ein aktuelles Bild einer Swann-Kamera auf, für Dashboard und Bildversand.",
+        "es": "Captura una imagen reciente de una cámara Swann, para el panel y el envío de imagen."
+      },
+      "timeout_seconds": 20,
       "fields": [
         {
-          "key": "device",
+          "key": "camera",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Camera",
+            "fr": "Caméra",
+            "de": "Kamera",
+            "es": "Cámara"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "captured",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Image captured",
+            "fr": "Image capturée",
+            "de": "Bild aufgenommen",
+            "es": "Imagen capturada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_cameras",
+      "label": {
+        "en": "Refresh all cameras",
+        "fr": "Rafraîchir toutes les caméras",
+        "de": "Alle Kameras aktualisieren",
+        "es": "Actualizar todas las cámaras"
+      },
+      "description": {
+        "en": "Capture a fresh image of every camera and count the ones that answer.",
+        "fr": "Capture une image de chaque caméra et compte celles qui répondent.",
+        "de": "Nimmt ein Bild jeder Kamera auf und zählt die antwortenden.",
+        "es": "Captura una imagen de cada cámara y cuenta las que responden."
+      },
+      "timeout_seconds": 60,
+      "outputs": [
+        {
+          "key": "online_count",
+          "type": "number",
+          "label": {
+            "en": "Cameras online",
+            "fr": "Caméras en ligne",
+            "de": "Kameras online",
+            "es": "Cámaras en línea"
+          }
+        },
+        {
+          "key": "offline_count",
+          "type": "number",
+          "label": {
+            "en": "Cameras offline",
+            "fr": "Caméras hors ligne",
+            "de": "Kameras offline",
+            "es": "Cámaras sin conexión"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "cameras_overview",
+      "label": {
+        "en": "Swann cameras",
+        "fr": "Caméras Swann",
+        "de": "Swann-Kameras",
+        "es": "Cámaras Swann"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Cameras online, motion in progress, last image and the state of every channel.",
+        "fr": "Caméras en ligne, mouvements en cours, dernière image et état de chaque canal.",
+        "de": "Kameras online, aktuelle Bewegungen, letztes Bild und Zustand jedes Kanals.",
+        "es": "Cámaras en línea, movimiento en curso, última imagen y estado de cada canal."
+      },
+      "icon": "video",
+      "settings": [
+        {
+          "key": "camera",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Camera to show",
+            "fr": "Caméra à afficher",
+            "de": "Angezeigte Kamera",
+            "es": "Cámara que mostrar"
+          },
+          "description": {
+            "en": "Empty: the last camera that saw motion.",
+            "fr": "Vide : la dernière caméra qui a vu un mouvement.",
+            "de": "Leer: die letzte Kamera mit Bewegung.",
+            "es": "Vacío: la última cámara que vio movimiento."
+          }
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }

@@ -13,5 +13,19 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Swann integration, created from the Gladys JavaScript template.
+- One Gladys camera per channel of a Swann recorder (NVR/DVR) or IP camera, on the local network: images grabbed from the RTSP stream (ffmpeg, added to the Docker image) or from an optional HTTP snapshot URL (Digest/Basic authentication), refreshed at a configurable interval, on motion and on demand.
+- Motion sensor on every camera, fed by the ONVIF motion events (PullPoint subscription, no inbound port needed).
+- Stable camera ids built on the recorder serial number (ONVIF), remembered in `/data`.
+- Scene triggers "Motion detected" and "Camera online / offline", scene actions "Take a snapshot" and "Refresh all cameras", dashboard widget "Swann cameras".
+- "Test the connection" button in the Configuration screen.
+- Manifest, messages and documentation in English, French, German and Spanish; cover image drawn for Swann.
+
+### Changed
+
+- `@gladysassistant/integration-sdk` checked at its latest version (`^0.16.1`, the latest published release): no upgrade needed.
+
+### Removed
+
+- The template demo devices, the Open-Meteo weather example, and their manifest entries, tests and documentation.
 
 [Unreleased]: https://github.com/prohand/gladys-swann/commits/main
