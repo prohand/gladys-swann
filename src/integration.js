@@ -249,9 +249,15 @@ export function setupIntegration(gladys, deps = {}) {
     await safeStart(newConfig);
   });
 
-  gladys.on('connected', async () => {
-    await safeStart(await gladys.getConfig());
-  });
+  // Nobody awaits this listener: an error escaping it would stop the container.
+  // When Gladys refuses the read, the SDK still holds the configuration it read
+  // just before emitting 'connected'.
+  const onConnected = async () => {
+    await safeStart(await gladys.getConfig().catch(() => gladys.config));
+  };
+  gladys.on('connected', () =>
+    onConnected().catch((err) => logger.error(`Start failed: ${err.message}`)),
+  );
 
   app.stop = async () => {
     await starting;
